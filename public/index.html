@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b11">
+<title>Draw Ratio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b11'/%3E%3Ccircle cx='24' cy='32' r='16' fill='%23ff7a59'/%3E%3Ccircle cx='40' cy='32' r='16' fill='%233fd0e8'/%3E%3Cpath d='M32 15.4A16 16 0 0 1 32 48.6 16 16 0 0 1 32 15.4Z' fill='%23f1ece1'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="conn" class="conn hidden" role="status">Veza prekinuta – pokušavam ponovo…</div>
+<div id="app" class="screen"></div>
+<div id="bigcount" class="bigcount" aria-hidden="true"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Crtež">
+  <img id="lbImg" alt="Crtež">
+  <div class="lb-bar">
+    <button class="btn" id="lbSave">Spremi sliku</button>
+    <button class="btn secondary" id="lbOpen">Otvori u novom tabu</button>
+    <button class="btn ghost" id="lbClose">Zatvori</button>
+  </div>
+  <p class="lb-hint" id="lbHint">Na mobitelu: dugo pritisni sliku da je sačuvaš.</p>
+</div>
+<script src="ui.js"></script>
+<script src="music.js"></script>
+<script src="drawing.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
