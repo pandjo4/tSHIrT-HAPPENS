@@ -1,0 +1,19 @@
+{
+  "name": "shirt-happens",
+  "version": "0.1.0",
+  "description": "Online multiplayer party igra: slogani + crteži = majice. Majice se bore, publika glasa.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  },
+  "license": "MIT"
+}

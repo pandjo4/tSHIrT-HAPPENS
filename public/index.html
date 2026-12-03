@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0716">
+  <title>SHIrT HAPPENS</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <!-- Zajednički SVG uzorci za tkaninu majica -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="shirt-weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#000" stroke-opacity=".07" stroke-width=".7"/></pattern>
+      <linearGradient id="shirt-shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".20"/></linearGradient>
+    </defs>
+  </svg>
+  <button id="btn-mute" class="mute-btn" type="button" aria-label="Isključi/uključi zvuk" title="Zvuk">🔊</button>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div id="conn-banner" class="conn-banner" role="status" hidden>Veza prekinuta — povezujem se ponovo…</div>
+
+  <main id="app">
+    <!-- Povratak u sobu nakon refresha -->
+    <section id="screen-loading" class="screen screen-center" hidden>
+      <div class="spinner" role="status" aria-label="Učitavanje"></div>
+      <p class="muted">Vraćam te u sobu…</p>
+    </section>
+
+    <!-- Početni ekran -->
+    <section id="screen-home" class="screen screen-center" hidden>
+      <h1 class="logo" aria-label="SHIrT HAPPENS">SHI <span class="logo-lower"> r </span> T HAPPENS</h1>
+      <p class="tagline">Napiši glupost. Nacrtaj glupost. Pusti majice da se bore.</p>
+      
+	  
+<img
+  class="hero-shirt"
+  src="./assets/majica.png"
+  alt="SHIRT HAPPENS">
+
+
+      <div class="stack">
+        <button id="btn-create" class="btn btn-primary btn-lg" type="button">Napravi sobu</button>
+        <button id="btn-join" class="btn btn-secondary btn-lg" type="button">Uđi u sobu</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost js-howto" type="button">Kako se igra</button>
+        <button class="btn btn-ghost js-settings" type="button">Postavke</button>
+      </div>
+      <p class="muted small">3–10 igrača • otvori igru na telefonu ili računaru</p>
+    </section>
+
+    <!-- Kreiranje / pridruživanje -->
+    <section id="screen-setup" class="screen" hidden>
+      <button id="btn-setup-back" class="btn btn-ghost" type="button">← Nazad</button>
+      <h2 id="setup-title" class="screen-title">Napravi sobu</h2>
+      <form id="setup-form" class="card form" novalidate autocomplete="off">
+        <div id="field-code" class="field" hidden>
+          <label for="input-code">Kod sobe</label>
+          <input id="input-code" class="input input-code" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" placeholder="npr. K8M4PX">
+          <p id="code-error" class="field-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="input-name">Tvoje ime</label>
+          <input id="input-name" class="input" type="text" maxlength="16" autocomplete="nickname" placeholder="Najviše 16 znakova">
+        </div>
+        <div class="field">
+          <span class="label">Izaberi ikonu</span>
+          <div id="icon-grid" class="icon-grid"></div>
+        </div>
+        <p id="setup-error" class="field-error" role="alert"></p>
+        <button id="setup-submit" class="btn btn-primary btn-lg" type="submit">Napravi sobu</button>
+      </form>
+    </section>
+
+    <!-- Igra -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="game-head">
+        <div class="gh-title"><ul id="gh-steps" class="gh-steps"></ul><h1 id="gh-title"></h1><p id="gh-sub" class="muted small"></p></div>
+        <div id="gh-timer" class="gh-timer" hidden role="timer"><span id="gh-time">0:00</span><div class="progress"><i id="gh-bar"></i></div></div>
+        <div class="gh-right">
+          <button id="btn-bracket" class="chip-btn" type="button">Tabela</button>
+          <button id="btn-scores" class="chip-btn" type="button">Rezultati</button>
+          <div id="gh-money" class="money" aria-label="Tvoj novac"><span id="gh-money-val">0</span> INK</div>
+        </div>
+      </header>
+      <div id="game-body" class="game-body"></div>
+    </section>
+
+    <!-- Lobby -->
+    <section id="screen-lobby" class="screen" hidden>
+      <div class="card code-card">
+        <span class="label">Kod sobe</span>
+        <div id="lobby-code" class="code" aria-live="polite"></div>
+        <div class="row">
+          <button id="btn-copy-code" class="btn btn-secondary" type="button">Kopiraj kod</button>
+          <button id="btn-copy-link" class="btn btn-secondary" type="button">Kopiraj link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Igrači</h2>
+          <span id="lobby-count" class="muted small"></span>
+        </div>
+        <ul id="player-grid" class="player-grid"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Format turnira</h2>
+        <div id="rounds-picker" class="segmented" role="group" aria-label="Format turnira"></div>
+        <p id="rounds-note" class="muted small"></p>
+      </div>
+
+      <div class="card">
+        <h2>Trajanje kreativnih rundi</h2>
+        <p class="muted small">Host može podesiti vrijeme prije pokretanja igre. Dozvoljeno je 15–600 sekundi.</p>
+        <div class="duration-settings">
+          <label for="slogan-seconds">Pisanje slogana (sekunde)</label>
+          <input id="slogan-seconds" class="input" type="number" min="15" max="600" step="1" value="60">
+          <label for="drawing-seconds">Crtanje (sekunde)</label>
+          <input id="drawing-seconds" class="input" type="number" min="15" max="600" step="1" value="90">
+          <label for="studio-seconds">Sklapanje majice (sekunde)</label>
+          <input id="studio-seconds" class="input" type="number" min="15" max="600" step="1" value="90">
+          <button id="btn-save-durations" class="btn btn-secondary" type="button">Sačuvaj trajanje</button>
+          <p id="durations-note" class="muted small" role="status"></p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <button id="btn-start" class="btn btn-primary btn-lg" type="button" disabled>Pokreni igru</button>
+        <p id="start-hint" class="muted small center" role="status"></p>
+        <div class="row">
+          <button class="btn btn-ghost js-howto" type="button">Kako se igra</button>
+          <button class="btn btn-ghost js-settings" type="button">Postavke</button>
+          <button id="btn-leave" class="btn btn-ghost" type="button">Napusti sobu</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="js/app.js?v=2"></script>
+</body>
+</html>

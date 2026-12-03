@@ -1,51 +1,71 @@
-# DRAW RATIO
+# SHIRT HAPPENS
 
-Multiplayer party igra crtanja i pogađanja omjera za 2–5 igrača. Napravljena je pomoću Node.js, HTML/CSS/JavaScript i WebSocket tehnologije.
+Online multiplayer party igra (3–10 igrača): pišeš slogane, crtaš, majice se bore, publika glasa, a pobjednička majica ostaje u igri (Hot Streak).
 
-## Lokalno pokretanje
+Server je autoritativan (Node.js + Express + Socket.IO), a klijent je vanilla JavaScript + Canvas.
 
-Potrebno je instalirati Node.js 20 ili noviji (preporuka: Node.js 22).
+## Objavljivanje na GitHub + Render
+
+Projekat je spreman za GitHub i Render. U repozitoriju **ne treba** biti `node_modules` — Render instalira pakete tokom builda.
+
+### Opcija A: Render Blueprint
+
+Uploadaj sadržaj ovog ZIP-a u GitHub repozitorij, zatim na Renderu izaberi **New + → Blueprint** i poveži taj repozitorij. Render će pročitati `render.yaml`.
+
+### Opcija B: ručno kreiranje Web Service-a
+
+U Renderu izaberi **New + → Web Service**, poveži GitHub repozitorij i postavi:
+
+| Postavka | Vrijednost |
+|---|---|
+| Environment | Node |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Health Check Path | `/health` |
+
+Render automatski dodjeljuje `PORT` varijablu. Server sluša taj port; nije potrebno ručno postavljati port niti mijenjati kod.
+
+Nakon deploya otvori Render URL. Jedan igrač napravi sobu, a ostali se pridruže kodom ili linkom iz lobbyja.
+
+**Važno za multiplayer:** koristi jedan aktivan Render Web Service/instance za ovu verziju. Stanje soba i igrača trenutno se čuva u memoriji procesa; više instanci ili restart/deploy servera neće dijeliti niti trajno sačuvati aktivne sobe. To je postojeći način rada igre, nije zamijenjen bazom podataka.
+
+Na besplatnom Render planu servis se može uspavati nakon perioda neaktivnosti. Prvi naredni dolazak može potrajati dok se servis ponovo pokrene.
+
+## Lokalno pokretanje i testiranje
 
 ```bash
 npm install
 npm start
 ```
 
-Otvori `http://localhost:3000`. Na Windowsu možeš pokrenuti i `Pokreni.bat`.
+Otvori `http://localhost:3000`.
 
-## Objavljivanje na GitHub + Render
+Pokretanje testova:
 
-1. Napravi novi GitHub repository.
-2. Postavi **sadržaj ovog foldera** direktno u repository (ne dodatni ZIP folder).
-3. Nemoj uploadovati `node_modules`; Render instalira pakete iz `package-lock.json`.
-4. Na Renderu izaberi **New → Web Service** i poveži GitHub repository.
-5. Koristi ove postavke:
-   - Runtime: `Node`
-   - Build Command: `npm ci`
-   - Start Command: `npm start`
-   - Health Check Path: `/healthz`
-6. Pokreni deployment i otvori Render URL.
+```bash
+npm test
+```
 
-U repozitoriju je `render.yaml` s istim postavkama. Render automatski dodjeljuje port kroz `PORT` varijablu. Igra koristi `wss://` kada je otvorena preko HTTPS-a, tako da WebSocket ne traži zaseban servis ili ručno podešavanje URL-a.
+## Struktura projekta
 
-## Važno za multiplayer
+- `server.js` — Express, HTTP, Socket.IO i `/health`
+- `server/` — sobe, faze igre, turnir, bodovanje, ekonomija, validacija i Socket.IO događaji
+- `public/` — frontend, stilovi, fontovi, slike i zvuk
+- `test/` — integracijski testovi igre, lobbyja i vlasništva majica
+- `render.yaml` — Render Blueprint konfiguracija
 
-- Server upravlja sobama, igračima, zadacima, tajmerima, odgovorima i bodovima.
-- Roomovi i aktivne partije trenutno se čuvaju u memoriji servera.
-- Ako se Render servis restartuje ili redeploya, aktivne partije i roomovi se brišu. Za trenutnu verziju nije potrebna baza podataka.
-- Besplatni Render servis može se uspavati nakon perioda neaktivnosti; prvi ulazak nakon toga može potrajati.
-- Sve igrače treba usmjeriti na isti Render URL.
+## Gdje mijenjati igru
 
-## Struktura
+- `server/config.js` — trajanja faza, limiti slogana/crteža, nagrade i pravila turnira
+- `server/content.js` — rezervni slogani, teme i komentatorske rečenice
+- `public/js/icons.js` — vizuelne ikone igrača
+- `public/assets/` — lokalni fontovi, slike i muzika
+- `public/css/` — izgled i responzivni stilovi
 
-- `server.js` – HTTP server, WebSocket, roomovi, stanje igre, tajmeri i bodovanje.
-- `data/words.json` – baza pojmova i kategorija.
-- `public/` – korisnički interfejs, crtanje, muzika i stilovi.
-- `render.yaml` – Render Blueprint konfiguracija.
-- `start.js` / `Pokreni.bat` – opcionalno lokalno pokretanje.
+## Pravila ukratko
 
-## Bodovanje
+Slogani (podesivo, do 8 po igraču, +20 INK) → crteži (podesivo, do 5 po igraču, +30 INK) → studio (izbor slogana/crteža/fonta) → turnir.
 
-- Tačna dominantna riječ: **+100**.
-- Bonus za procenat, samo ako je riječ tačna: `max(0, 200 − 14 × razlika)`.
-- Crtač dobija **+50** za svaki tačan pogodak dominantne riječi.
+Svaki igrač dobije jednu majicu po kreativnoj rundi. Glavna runda se igra kao eliminacijski niz: majica pobjednik ostaje, Hot Streak raste, a poražene majice ispadaju. Format od 2 runde završava finalom; format od 4 runde uključuje polufinala i finale.
+
+Svi igrači mogu glasati, uključujući vlasnike majica i autore slogana/crteža. Izjednačenje vodi u kratko ponovno glasanje, a zatim se primjenjuju postojeća pravila razrješenja.
